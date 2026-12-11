@@ -61,6 +61,25 @@ class ParseFeedSpec extends AnyFunSpec, Matchers:
       )
       feed.map(_.title) shouldBe Right("test feed")
 
+    it("takes the channel link from `link`, not from an `atom:link` placed before it"):
+      val feed = parseFeed(
+        """<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+          <title>t</title>
+          <atom:link href="https://example.com/feed.xml" rel="self" type="application/rss+xml"/>
+          <link>https://example.com/</link>
+        </channel></rss>""",
+      )
+      feed.map(_.link) shouldBe Right(Some(URI("https://example.com/")))
+
+    it("ignores extension elements that share a name, such as `media:title`"):
+      val feed = parseFeed(
+        """<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
+          <title>t</title>
+          <item><title>item title</title><media:title>media title</media:title></item>
+        </channel></rss>""",
+      )
+      feed.map(_.items.map(_.title)) shouldBe Right(List("item title"))
+
   describe("given an RSS 2.0 item whose link is missing or unusual"):
     def itemLink(item: String) =
       parseFeed(rss20(s"<title>t</title><item>$item</item>")).map(_.items.map(_.link))

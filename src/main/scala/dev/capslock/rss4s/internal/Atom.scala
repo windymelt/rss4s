@@ -2,44 +2,37 @@ package dev.capslock.rss4s.internal
 
 import dev.capslock.rss4s.Feed
 import dev.capslock.rss4s.Item
-import java.time.OffsetDateTime
+import java.net.URI
+import scala.xml.Elem
 import scala.xml.Node
-import scala.xml.NodeSeq
 
 import Values.*
 
 
-/** Reads Atom documents. */
+/** Reads Atom documents, whose root element is `feed`. */
 private[rss4s] object Atom:
-  def parse(tree: NodeSeq): Feed =
+  /** Returns the feed of the Atom document whose root element is `root`. */
+  def parse(root: Elem): Feed =
+    val ns = Option(root.namespace)
+    Feed(
+      title = childText(root, ns, "title").getOrElse(""),
+      link = firstLink(root, ns),
+      description = childText(root, ns, "subtitle"),
+      items = children(root, ns, "entry").map(parseEntry(_, ns)),
+    )
 
-    val title = (tree \ "title").text
-    val link = (tree \ "link").headOption.flatMap(_.attribute("href")).map(_.text).flatMap(uri)
+  private def parseEntry(entry: Node, ns: Option[String]): Item = Item(
+    title = childText(entry, ns, "title").getOrElse(""),
+    link = firstLink(entry, ns),
+    description = childText(entry, ns, "summary"),
+    publishedAt = childText(entry, ns, "published").flatMap(isoOffsetDateTime),
+  )
 
-    val description = Some((tree \ "subtitle").text).filter(_.nonEmpty)
-
-    Feed(title, link, description, (tree \ "entry").map(parseAtomItem).toList)
-
-  private def parseAtomItem(item: Node): Item =
-
-    val title = (item \ "title").text
-    val link = (item \ "link").headOption.flatMap(_.attribute("href")).map(_.text).flatMap(uri)
-    val description = Some((item \ "summary").text).filter(_.nonEmpty)
-    val publishedAt = Some((item \ "published").text).filter(_.nonEmpty)
-    val parsedPublishedAt = publishedAt.flatMap(parseAtomDateTime)
-
-    Item(title, link, description, parsedPublishedAt)
-
-  private def parseAtomDateTime(s: String): Option[OffsetDateTime] =
-    import java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME
-    import scala.util.control.Exception.allCatch
-
-    // https://www.ietf.org/rfc/rfc4287.txt
-    // 3.3. Date Constructs
-    // > A Date construct is an element whose content MUST conform to the
-    // > "date-time" production in [RFC3339].
-    // ISO 8601 is a profile of RFC 3339.
-    // Hence we sometimes fail to parse RFC 3339 dates with this implementation.
-
-    allCatch.opt(OffsetDateTime.parse(s, ISO_OFFSET_DATE_TIME))
+  private def firstLink(parent: Node, ns: Option[String]): Option[URI] = children(
+    parent,
+    ns,
+    "link",
+  ).headOption
+    .flatMap(link => attribute(link, None, "href"))
+    .flatMap(uri)
 end Atom

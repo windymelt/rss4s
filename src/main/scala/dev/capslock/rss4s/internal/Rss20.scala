@@ -2,43 +2,32 @@ package dev.capslock.rss4s.internal
 
 import dev.capslock.rss4s.Feed
 import dev.capslock.rss4s.Item
-import java.time.OffsetDateTime
+import scala.xml.Elem
 import scala.xml.Node
-import scala.xml.NodeSeq
 
 import Values.*
 
 
-/** Reads RSS 2.0 documents. */
+/** Reads RSS 2.0 documents, whose root element is `rss`. */
 private[rss4s] object Rss20:
-  def parse(tree: NodeSeq): Feed =
+  /** Returns the feed of the RSS 2.0 document whose root element is `root`. */
+  def parse(root: Elem): Feed =
+    // RSS 2.0 elements have no namespace. Matching on it skips extension elements such as `atom:link`.
+    val ns = Option(root.namespace)
+    children(root, ns, "channel").headOption match
+      case None          => Feed("")
+      case Some(channel) =>
+        Feed(
+          title = childText(channel, ns, "title").getOrElse(""),
+          link = childText(channel, ns, "link").flatMap(uri),
+          description = childText(channel, ns, "description"),
+          items = children(channel, ns, "item").map(parseItem(_, ns)),
+        )
 
-    val title = (tree \ "channel" \ "title").text
-    val link = (tree \ "channel" \ "link").text
-
-    val description = Some((tree \ "channel" \ "description").text).filter(_.nonEmpty)
-
-    Feed(title, uri(link), description, (tree \ "channel" \ "item").map(parseRss20Item).toList)
-
-  private def parseRss20Item(item: Node): Item =
-
-    val title = (item \ "title").text
-    val link = (item \ "link").text
-    val description = Some((item \ "description").text).filter(_.nonEmpty)
-    val publishedAt = Some((item \ "pubDate").text).filter(_.nonEmpty)
-
-    val parsedPublishedAt = publishedAt.flatMap(parseRss20DateTime)
-
-    Item(title, uri(link), description, parsedPublishedAt)
-
-  private def parseRss20DateTime(s: String): Option[OffsetDateTime] =
-    import java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME
-    import scala.util.control.Exception.allCatch
-
-    // https://www.rssboard.org/rss-draft-1#data-types-datetime
-    // > All date-time values MUST conform to the RFC 822 Date and Time Specification with the exception that a four-digit year is permitted and RECOMMENDED over a two-digit year.
-    // ISO 1123 is a subset of RFC 822; it's the same format but with a four-digit year.
-    // This implementation cannot handle two-digit years now.
-
-    allCatch.opt(OffsetDateTime.parse(s, RFC_1123_DATE_TIME))
+  private def parseItem(item: Node, ns: Option[String]): Item = Item(
+    title = childText(item, ns, "title").getOrElse(""),
+    link = childText(item, ns, "link").flatMap(uri),
+    description = childText(item, ns, "description"),
+    publishedAt = childText(item, ns, "pubDate").flatMap(rfc1123DateTime),
+  )
 end Rss20
