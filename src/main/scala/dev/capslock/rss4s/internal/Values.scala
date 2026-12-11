@@ -37,4 +37,10 @@ private[rss4s] object Values:
   /** Returns the date-time of an ISO 8601 string with an offset, such as `2025-02-03T23:20:29+09:00`. */
   def isoOffsetDateTime(s: String): Option[OffsetDateTime] =
     Try(OffsetDateTime.parse(s.trim, DateTimeFormatter.ISO_OFFSET_DATE_TIME)).toOption
+
+  /** Returns the text of the `content:encoded` child of an RSS item, or `None` when there is none or its text is
+   *  empty.
+   */
+  def encodedContent(item: Node): Option[String] =
+    childText(item, Some("http://purl.org/rss/1.0/modules/content/"), "encoded")
 end Values

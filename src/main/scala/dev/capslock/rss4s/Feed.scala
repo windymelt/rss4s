@@ -30,6 +30,11 @@ case class Feed(
  *    [[ParseOptions.timeZoneNames]] for the time zone names `pubDate` may use.
  *  @param updatedAt
  *    `updated` (Atom). Always `None` for RSS.
+ *  @param content
+ *    the body of the item as an HTML fragment: `content:encoded` (RSS 1.0 and RSS 2.0) or `content` (Atom). An Atom
+ *    `content` of type `text` is returned with `&`, `<` and `>` escaped, one of type `xhtml` as the markup inside its
+ *    `div` with element prefixes removed, and one with a `src` attribute or a media type as `None`. `None` also when
+ *    the body is missing or empty, or when [[ParseOptions.includeContent]] is `false`.
  */
 case class Item(
     title: String,
@@ -38,6 +43,7 @@ case class Item(
     publishedAt: Option[OffsetDateTime] = None,
     id: Option[String] = None,
     updatedAt: Option[OffsetDateTime] = None,
+    content: Option[String] = None,
 )
 
 

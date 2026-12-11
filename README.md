@@ -42,6 +42,7 @@ import java.time.ZoneOffset
 
 parseFeed(xml, ParseOptions(
   timeZoneNames = Map("KST" -> ZoneOffset.ofHours(9)), // time zone names for RSS 2.0 pubDate
+  includeContent = false,                              // leave Item.content as None
 ))
 ```
 
@@ -59,10 +60,12 @@ parseFeed(xml, ParseOptions(
 | `Item.id`            | `guid`                | `rdf:about`           | `id`                            |
 | `Item.publishedAt`   | `pubDate`             | `dc:date`             | `published`                     |
 | `Item.updatedAt`     | (none)                | (none)                | `updated`                       |
+| `Item.content`       | `content:encoded`     | `content:encoded`     | `content`                       |
 
 - A missing title is an empty string. Other missing values are `None`.
 - Links are `java.net.URI`. A link that is not a valid URI is `None`, and a relative link is returned without being resolved.
 - The alternate `link` of Atom is the first `link` whose `rel` is `alternate` or absent.
+- `Item.content` is an HTML fragment. Atom `content` of type `text` is escaped, that of type `xhtml` is the markup inside its `div` without element prefixes, and that with a `src` attribute or a media type is `None`.
 - Dates are `None` when they cannot be read. RSS 2.0 dates are in RFC 822 format, such as `Tue, 10 Jun 2003 04:00:00 EST`:
   - The day of the week is optional and is not checked against the date.
   - A two-digit year from 00 to 49 is in the 2000s, and one from 50 to 99 in the 1900s.

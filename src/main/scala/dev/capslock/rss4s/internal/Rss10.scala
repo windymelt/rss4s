@@ -38,5 +38,6 @@ private[rss4s] object Rss10:
     description = childText(item, Rss, "description"),
     publishedAt = childText(item, DublinCore, "date").flatMap(isoOffsetDateTime),
     id = attribute(item, Rdf, "about").flatMap(identifier),
+    content = if options.includeContent then encodedContent(item) else None,
   )
 end Rss10

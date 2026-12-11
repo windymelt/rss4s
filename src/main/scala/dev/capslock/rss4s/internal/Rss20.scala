@@ -33,5 +33,6 @@ private[rss4s] object Rss20:
       Rfc822DateTime.parse(_, options.timeZoneNames)
     ),
     id = childText(item, ns, "guid").flatMap(identifier),
+    content = if options.includeContent then encodedContent(item) else None,
   )
 end Rss20
