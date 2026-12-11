@@ -27,5 +27,5 @@ enum ParseFeedError:
   /** The input is not well-formed XML, or it refers to an external entity. */
   case InvalidXml
 
-  /** The input is well-formed XML, but it contains no `rss` or `feed` element. */
+  /** The input is well-formed XML, but its root element is not `rss` or `feed`. */
   case InvalidFeed

@@ -11,8 +11,6 @@ import scala.xml.NodeSeq
 
 /** Reads Atom documents. */
 private[rss4s] object Atom:
-  def seemsLike(tree: NodeSeq): Boolean = (tree \\ "feed").nonEmpty
-
   def parse(tree: NodeSeq): Either[ParseFeedError, Feed] =
     import cats.syntax.option.*
     import cats.syntax.traverse.* // toList.sequence

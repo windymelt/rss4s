@@ -11,8 +11,6 @@ import scala.xml.NodeSeq
 
 /** Reads RSS 2.0 documents. */
 private[rss4s] object Rss20:
-  def seemsLike(tree: NodeSeq): Boolean = (tree \\ "rss").nonEmpty
-
   def parse(tree: NodeSeq): Either[ParseFeedError, Feed] =
     import cats.syntax.option.*
     import cats.syntax.traverse.* // toList.sequence

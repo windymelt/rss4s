@@ -94,4 +94,12 @@ class ParseFeedSpec extends AnyFunSpec, Matchers:
       try inputs.foreach((_, input) => parseFeed(input))
       finally System.setErr(original)
       captured.toString shouldBe ""
+
+  describe("given well-formed XML whose root element is not a feed"):
+    it("returns InvalidFeed for an HTML document"):
+      parseFeed("<html><body><p>hello</p></body></html>") shouldBe Left(ParseFeedError.InvalidFeed)
+
+    it("returns InvalidFeed even when an `rss` element is nested inside"):
+      parseFeed("<html><rss><channel><title>t</title></channel></rss></html>") shouldBe
+        Left(ParseFeedError.InvalidFeed)
 end ParseFeedSpec
