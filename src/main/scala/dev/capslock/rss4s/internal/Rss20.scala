@@ -12,22 +12,20 @@ import Values.*
 /** Reads RSS 2.0 documents. */
 private[rss4s] object Rss20:
   def parse(tree: NodeSeq): Feed =
-    import cats.syntax.option.*
 
     val title = (tree \ "channel" \ "title").text
     val link = (tree \ "channel" \ "link").text
 
-    val description = (tree \ "channel" \ "description").text.some.filter(_.nonEmpty)
+    val description = Some((tree \ "channel" \ "description").text).filter(_.nonEmpty)
 
     Feed(title, uri(link), description, (tree \ "channel" \ "item").map(parseRss20Item).toList)
 
   private def parseRss20Item(item: Node): Item =
-    import cats.syntax.option.*
 
     val title = (item \ "title").text
     val link = (item \ "link").text
-    val description = (item \ "description").text.some.filter(_.nonEmpty)
-    val publishedAt = (item \ "pubDate").text.some.filter(_.nonEmpty)
+    val description = Some((item \ "description").text).filter(_.nonEmpty)
+    val publishedAt = Some((item \ "pubDate").text).filter(_.nonEmpty)
 
     val parsedPublishedAt = publishedAt.flatMap(parseRss20DateTime)
 

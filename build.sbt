@@ -33,7 +33,6 @@ lazy val root = project
     scalacOptions += "-release:11",
     libraryDependencies ++= Seq(
       "org.scala-lang.modules" %% "scala-xml" % "2.5.0",
-      "org.typelevel" %% "cats-core" % "2.13.0",
       "org.scalatest" %% "scalatest" % "3.2.20" % Test,
     ),
   )

@@ -12,22 +12,20 @@ import Values.*
 /** Reads Atom documents. */
 private[rss4s] object Atom:
   def parse(tree: NodeSeq): Feed =
-    import cats.syntax.option.*
 
     val title = (tree \ "title").text
     val link = (tree \ "link").headOption.flatMap(_.attribute("href")).map(_.text).flatMap(uri)
 
-    val description = (tree \ "subtitle").text.some.filter(_.nonEmpty)
+    val description = Some((tree \ "subtitle").text).filter(_.nonEmpty)
 
     Feed(title, link, description, (tree \ "entry").map(parseAtomItem).toList)
 
   private def parseAtomItem(item: Node): Item =
-    import cats.syntax.option.*
 
     val title = (item \ "title").text
     val link = (item \ "link").headOption.flatMap(_.attribute("href")).map(_.text).flatMap(uri)
-    val description = (item \ "summary").text.some.filter(_.nonEmpty)
-    val publishedAt = (item \ "published").text.some.filter(_.nonEmpty)
+    val description = Some((item \ "summary").text).filter(_.nonEmpty)
+    val publishedAt = Some((item \ "published").text).filter(_.nonEmpty)
     val parsedPublishedAt = publishedAt.flatMap(parseAtomDateTime)
 
     Item(title, link, description, parsedPublishedAt)
