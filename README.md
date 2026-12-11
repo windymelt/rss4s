@@ -2,7 +2,7 @@
 
 [![Maven Central](https://maven-badges.sml.io/maven-central/dev.capslock/rss4s_3/badge.svg)](https://maven-badges.sml.io/maven-central/dev.capslock/rss4s_3/)
 
-rss4s parses RSS 1.0, RSS 2.0 and Atom feeds into a common `Feed` model for Scala 3. It requires Java 11 or later.
+rss4s parses RSS 1.0, RSS 2.0 and Atom feeds into a common `Feed` model for Scala 3. It requires Java 17 or later.
 
 ## Installation
 

@@ -24,8 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # sbt 2 needs JDK 17 or later, so Java 11, the oldest version the library targets (-release:11 in
-        # build.sbt), is not tested here.
+        # Java 17 is the oldest version the library supports (-release:17 in build.sbt); the others are later LTS releases.
         java: [17, 21, 25]
     runs-on: ubuntu-latest
     steps:
