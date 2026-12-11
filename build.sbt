@@ -25,7 +25,7 @@ lazy val root = project
   .in(file("."))
   .settings(
     name := "rss4s",
-    description := "RSS 2.0 and Atom feed parser for Scala 3",
+    description := "RSS 1.0, RSS 2.0 and Atom feed parser for Scala 3",
     scalacOptions ++= Seq("-deprecation", "-Wunused:imports"),
     // parseFeed must never throw, but XmlDocument calls SAXParserFactory.newDefaultInstance, which Java 9 added, so
     // on Java 8 it would throw NoSuchMethodError. Targeting Java 11, the oldest LTS release that has the method,

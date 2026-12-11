@@ -116,6 +116,43 @@ class ParseFeedSpec extends AnyFunSpec, Matchers:
         List(Some(URI("https://example.com/1")))
       )
 
+  describe("given an RSS 1.0 feed"):
+    it("reads the channel and the items, which are siblings of the channel"):
+      parseFeed(
+        """<?xml version="1.0"?>
+        <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                 xmlns="http://purl.org/rss/1.0/"
+                 xmlns:dc="http://purl.org/dc/elements/1.1/">
+          <channel rdf:about="https://example.com/rss">
+            <title>test feed</title>
+            <link>https://example.com/</link>
+            <description>a feed</description>
+          </channel>
+          <item rdf:about="https://example.com/1">
+            <title>test item</title>
+            <link>https://example.com/1</link>
+            <description>an item</description>
+            <dc:title>not the title</dc:title>
+            <dc:date>2025-02-03T23:20:29+09:00</dc:date>
+          </item>
+        </rdf:RDF>""",
+      ) shouldBe Right(
+        Feed(
+          "test feed",
+          Some(URI("https://example.com/")),
+          Some("a feed"),
+          List(
+            Item(
+              "test item",
+              Some(URI("https://example.com/1")),
+              Some("an item"),
+              Some(OffsetDateTime.parse("2025-02-03T23:20:29+09:00")),
+              Some("https://example.com/1"),
+            )
+          ),
+        )
+      )
+
   describe("given an Atom feed"):
     it("reads a feed published by Hatena Blog"):
       val feed = parseFeed(resource("hatena-atom.xml")).toOption.get

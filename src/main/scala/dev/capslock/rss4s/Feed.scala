@@ -4,7 +4,7 @@ import java.net.URI
 import java.time.OffsetDateTime
 
 
-/** A feed read from an RSS 2.0 or Atom document.
+/** A feed read from an RSS 1.0, RSS 2.0 or Atom document.
  *
  *  @param link
  *    the web page the feed belongs to. `None` when the document has no link or the link is not a valid URI. A
@@ -24,9 +24,9 @@ case class Feed(
  *    the web page of the item. `None` when the item has no link or the link is not a valid URI. A relative URI is
  *    returned as it is written.
  *  @param id
- *    the identifier of the item: `guid` (RSS 2.0) or `id` (Atom).
+ *    the identifier of the item: `guid` (RSS 2.0), `rdf:about` (RSS 1.0) or `id` (Atom).
  *  @param publishedAt
- *    `pubDate` (RSS 2.0) or `published` (Atom). `None` when missing or not parseable.
+ *    `pubDate` (RSS 2.0), `dc:date` (RSS 1.0) or `published` (Atom). `None` when missing or not parseable.
  *  @param updatedAt
  *    `updated` (Atom). Always `None` for RSS.
  */
@@ -45,5 +45,5 @@ enum ParseFeedError:
   /** The input is not well-formed XML, or it refers to an external entity. */
   case InvalidXml
 
-  /** The input is well-formed XML, but its root element is not `rss` or `feed`. */
+  /** The input is well-formed XML, but its root element is not `rss`, `rdf:RDF` or `feed`. */
   case InvalidFeed
