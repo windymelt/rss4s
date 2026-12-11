@@ -18,6 +18,9 @@ class ParseFeedSpec extends AnyFunSpec, Matchers:
   private def rss20(channelBody: String): String =
     s"""<?xml version="1.0"?><rss version="2.0"><channel>$channelBody</channel></rss>"""
 
+  private def atom(feedBody: String): String =
+    s"""<feed xmlns="http://www.w3.org/2005/Atom">$feedBody</feed>"""
+
   describe("given an RSS 2.0 feed"):
     it("reads the channel and its items"):
       parseFeed("""<?xml version="1.0"?><rss version="2.0"><channel>
@@ -105,10 +108,26 @@ class ParseFeedSpec extends AnyFunSpec, Matchers:
       feed.description shouldBe Some("京都在住Webエンジニアの日記です")
       feed.items should have size 3
 
-    it("returns None when there is no link at all, for both the feed and its entries"):
-      parseFeed(
-        """<feed xmlns="http://www.w3.org/2005/Atom"><title>t</title><entry><title>e</title></entry></feed>"""
+  describe("given Atom links with various rel attributes"):
+    def feedLink(links: String) = parseFeed(atom(s"<title>t</title>$links")).map(_.link)
+
+    it("takes the alternate link even when a self link comes first"):
+      feedLink(
+        """<link rel="self" href="https://example.com/feed"/><link rel="alternate" href="https://example.com/"/>"""
       ) shouldBe
+        Right(Some(URI("https://example.com/")))
+
+    it("treats a link without rel as an alternate link"):
+      feedLink(
+        """<link rel="self" href="https://example.com/feed"/><link href="https://example.com/"/>"""
+      ) shouldBe
+        Right(Some(URI("https://example.com/")))
+
+    it("returns None when there is no alternate link"):
+      feedLink("""<link rel="self" href="https://example.com/feed"/>""") shouldBe Right(None)
+
+    it("returns None when there is no link at all, for both the feed and its entries"):
+      parseFeed(atom("<title>t</title><entry><title>e</title></entry>")) shouldBe
         Right(Feed("t", None, None, List(Item("e"))))
 
   describe("given input that is not well-formed XML"):

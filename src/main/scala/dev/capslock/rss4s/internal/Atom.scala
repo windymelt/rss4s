@@ -16,23 +16,25 @@ private[rss4s] object Atom:
     val ns = Option(root.namespace)
     Feed(
       title = childText(root, ns, "title").getOrElse(""),
-      link = firstLink(root, ns),
+      link = alternateLink(root, ns),
       description = childText(root, ns, "subtitle"),
       items = children(root, ns, "entry").map(parseEntry(_, ns)),
     )
 
   private def parseEntry(entry: Node, ns: Option[String]): Item = Item(
     title = childText(entry, ns, "title").getOrElse(""),
-    link = firstLink(entry, ns),
+    link = alternateLink(entry, ns),
     description = childText(entry, ns, "summary"),
     publishedAt = childText(entry, ns, "published").flatMap(isoOffsetDateTime),
   )
 
-  private def firstLink(parent: Node, ns: Option[String]): Option[URI] = children(
+  // RFC 4287 4.2.7.2: a link without `rel` is an alternate link.
+  private def alternateLink(parent: Node, ns: Option[String]): Option[URI] = children(
     parent,
     ns,
     "link",
-  ).headOption
+  )
+    .find(link => attribute(link, None, "rel").forall(_ == "alternate"))
     .flatMap(link => attribute(link, None, "href"))
     .flatMap(uri)
 end Atom
