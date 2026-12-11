@@ -19,6 +19,8 @@ developers := List(
   )
 )
 versionScheme := Some("early-semver")
+// Scala 3.3 is the LTS line. A library built with it can be used from any later Scala 3 version, whereas one built
+// with a newer version requires its users to be on that version or later.
 scalaVersion := "3.3.9"
 
 lazy val root = project
