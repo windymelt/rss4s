@@ -27,11 +27,21 @@ parseFeed(xml) match
   case Left(ParseFeedError.InvalidFeed) => println("not an RSS or Atom feed")
 ```
 
-`parseFeed` never throws and writes nothing to standard output or standard error. It returns:
+`parseFeed` takes the document as a `String` or as bytes (`Array[Byte]`). It never throws and writes nothing to standard output or standard error. It returns:
 
-- `Left(InvalidXml)` when the input is not well-formed XML or refers to an external entity. External DTDs and entities are never loaded.
+- `Left(InvalidXml)` when the input is not well-formed XML or refers to an external entity, or when bytes are in an encoding the JVM does not support. External DTDs and entities are never loaded.
 - `Left(InvalidFeed)` when the root element is not `rss` (RSS 2.0), `rdf:RDF` (RSS 1.0) or `feed` (Atom).
 - `Right(feed)` otherwise, even when optional elements are missing.
+
+### Bytes and encodings
+
+`parseFeed(bytes)` decodes the bytes in the encoding that a byte order mark shows; without one, in the encoding the XML declaration names; without either, in UTF-8.
+
+- Shift_JIS, EUC-JP and ISO-2022-JP, under any name browsers accept for them (such as `sjis` and `windows-31j`), are decoded into the same characters as browsers decode them. Windows extensions such as `①` are read.
+- Other encodings are decoded as the JVM decodes them.
+- Bytes that are invalid in the encoding become U+FFFD.
+
+To follow the charset of an HTTP `Content-Type` header instead, decode the bytes yourself and pass the `String`.
 
 ### Options
 
@@ -75,3 +85,5 @@ parseFeed(xml, ParseOptions(
 ## License
 
 BSD 2-Clause. See [LICENSE](LICENSE).
+
+The Shift_JIS, EUC-JP and ISO-2022-JP decoders use the index files of the [WHATWG Encoding Standard](https://encoding.spec.whatwg.org/), Copyright © WHATWG (Apple, Google, Mozilla, Microsoft), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
