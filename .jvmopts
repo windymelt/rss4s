@@ -1,0 +1,4 @@
+# JVM options for the sbt server, read by the sbt launcher script after JAVA_OPTS, so these values take precedence.
+# A fixed heap size keeps the sbt server, which stays running between commands, from growing past 1 GiB.
+-Xmx1g
+-Xss4m

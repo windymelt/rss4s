@@ -19,17 +19,21 @@ developers := List(
   )
 )
 versionScheme := Some("early-semver")
+// Scala 3.3 is the LTS line. A library built with it can be used from any later Scala 3 version, whereas one built
+// with a newer version requires its users to be on that version or later.
 scalaVersion := "3.3.9"
 
 lazy val root = project
   .in(file("."))
   .settings(
     name := "rss4s",
-    description := "RSS 2.0 and Atom feed parser for Scala 3",
+    description := "RSS 1.0, RSS 2.0 and Atom feed parser for Scala 3",
     scalacOptions ++= Seq("-deprecation", "-Wunused:imports"),
+    // scala-xml 2.5.0 requires Java 17, so the library does too. Targeting Java 17 makes the compiler reject Java APIs
+    // added after it, and makes older Java versions refuse to load the library.
+    scalacOptions += "-release:17",
     libraryDependencies ++= Seq(
       "org.scala-lang.modules" %% "scala-xml" % "2.5.0",
-      "org.typelevel" %% "cats-core" % "2.13.0",
       "org.scalatest" %% "scalatest" % "3.2.20" % Test,
     ),
   )
