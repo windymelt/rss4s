@@ -2,7 +2,7 @@ package dev.capslock.rss4s
 
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
-import java.net.URL
+import java.net.URI
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 import scala.io.Source
@@ -32,9 +32,9 @@ class ParseFeedSpec extends AnyFunSpec, Matchers:
       </channel></rss>""") shouldBe Right(
         Feed(
           "test feed",
-          new URL("https://feed.example.com/"),
+          Some(URI("https://feed.example.com/")),
           Some("a feed"),
-          List(Item("test item", new URL("https://example.com/item"), Some("an item"))),
+          List(Item("test item", Some(URI("https://example.com/item")), Some("an item"))),
         ),
       )
 
@@ -57,9 +57,27 @@ class ParseFeedSpec extends AnyFunSpec, Matchers:
       val feed = parseFeed(
         """<?xml version="1.0"?>
         <!DOCTYPE rss SYSTEM "http://localhost:1/rss-0.91.dtd" [<!ENTITY name "test feed">]>
-        <rss version="0.91"><channel><title>&name;</title><link>https://example.com/</link></channel></rss>""",
+        <rss version="0.91"><channel><title>&name;</title></channel></rss>""",
       )
       feed.map(_.title) shouldBe Right("test feed")
+
+  describe("given an RSS 2.0 item whose link is missing or unusual"):
+    def itemLink(item: String) =
+      parseFeed(rss20(s"<title>t</title><item>$item</item>")).map(_.items.map(_.link))
+
+    it("returns None for an item without a link"):
+      itemLink("<title>i</title>") shouldBe Right(List(None))
+
+    it("returns None for a link that is not a valid URI"):
+      itemLink("<link>https://exa mple.com/</link>") shouldBe Right(List(None))
+
+    it("returns a relative link as a relative URI"):
+      itemLink("<link>/entry/1</link>") shouldBe Right(List(Some(URI("/entry/1"))))
+
+    it("ignores whitespace around the link"):
+      itemLink("<link>\n  https://example.com/1\n</link>") shouldBe Right(
+        List(Some(URI("https://example.com/1")))
+      )
 
   describe("given an Atom feed"):
     it("reads a feed published by Hatena Blog"):
@@ -67,6 +85,12 @@ class ParseFeedSpec extends AnyFunSpec, Matchers:
       feed.title shouldBe "Lambdaカクテル"
       feed.description shouldBe Some("京都在住Webエンジニアの日記です")
       feed.items should have size 3
+
+    it("returns None when there is no link at all, for both the feed and its entries"):
+      parseFeed(
+        """<feed xmlns="http://www.w3.org/2005/Atom"><title>t</title><entry><title>e</title></entry></feed>"""
+      ) shouldBe
+        Right(Feed("t", None, None, List(Item("e"))))
 
   describe("given input that is not well-formed XML"):
     val billionLaughs =

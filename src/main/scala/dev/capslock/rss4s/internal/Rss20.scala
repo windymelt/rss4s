@@ -2,30 +2,26 @@ package dev.capslock.rss4s.internal
 
 import dev.capslock.rss4s.Feed
 import dev.capslock.rss4s.Item
-import dev.capslock.rss4s.ParseFeedError
-import java.net.URL
 import java.time.OffsetDateTime
 import scala.xml.Node
 import scala.xml.NodeSeq
 
+import Values.*
+
 
 /** Reads RSS 2.0 documents. */
 private[rss4s] object Rss20:
-  def parse(tree: NodeSeq): Either[ParseFeedError, Feed] =
+  def parse(tree: NodeSeq): Feed =
     import cats.syntax.option.*
-    import cats.syntax.traverse.* // toList.sequence
 
     val title = (tree \ "channel" \ "title").text
     val link = (tree \ "channel" \ "link").text
 
     val description = (tree \ "channel" \ "description").text.some.filter(_.nonEmpty)
 
-    for
-      items <- (tree \ "channel" \ "item").map(parseRss20Item).toList.sequence
-      feed <- Right(Feed(title, new URL(link), description, items))
-    yield feed
+    Feed(title, uri(link), description, (tree \ "channel" \ "item").map(parseRss20Item).toList)
 
-  private def parseRss20Item(item: Node): Either[ParseFeedError, Item] =
+  private def parseRss20Item(item: Node): Item =
     import cats.syntax.option.*
 
     val title = (item \ "title").text
@@ -35,7 +31,7 @@ private[rss4s] object Rss20:
 
     val parsedPublishedAt = publishedAt.flatMap(parseRss20DateTime)
 
-    Right(Item(title, new URL(link), description, parsedPublishedAt))
+    Item(title, uri(link), description, parsedPublishedAt)
 
   private def parseRss20DateTime(s: String): Option[OffsetDateTime] =
     import java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME

@@ -13,6 +13,6 @@ import dev.capslock.rss4s.internal.XmlDocument
 def parseFeed(feedString: String): Either[ParseFeedError, Feed] =
   XmlDocument.load(feedString).toRight(ParseFeedError.InvalidXml).flatMap: root =>
     root.label match
-      case "rss"  => Rss20.parse(root)
-      case "feed" => Atom.parse(root)
+      case "rss"  => Right(Rss20.parse(root))
+      case "feed" => Right(Atom.parse(root))
       case _      => Left(ParseFeedError.InvalidFeed)

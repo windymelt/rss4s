@@ -1,22 +1,32 @@
 package dev.capslock.rss4s
 
-import java.net.URL
+import java.net.URI
 import java.time.OffsetDateTime
 
 
-/** A feed read from an RSS 2.0 or Atom document. */
+/** A feed read from an RSS 2.0 or Atom document.
+ *
+ *  @param link
+ *    the web page the feed belongs to. `None` when the document has no link or the link is not a valid URI. A
+ *    relative URI is returned as it is written.
+ */
 case class Feed(
     title: String,
-    link: URL,
+    link: Option[URI] = None,
     description: Option[String] = None,
     items: List[Item] = List.empty,
 )
 
 
-/** An item (RSS) or entry (Atom) of a feed. */
+/** An item (RSS) or entry (Atom) of a feed.
+ *
+ *  @param link
+ *    the web page of the item. `None` when the item has no link or the link is not a valid URI. A relative URI is
+ *    returned as it is written.
+ */
 case class Item(
     title: String,
-    link: URL,
+    link: Option[URI] = None,
     description: Option[String] = None,
     publishedAt: Option[OffsetDateTime] = None,
 )

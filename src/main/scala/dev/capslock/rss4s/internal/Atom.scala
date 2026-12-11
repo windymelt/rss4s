@@ -2,39 +2,35 @@ package dev.capslock.rss4s.internal
 
 import dev.capslock.rss4s.Feed
 import dev.capslock.rss4s.Item
-import dev.capslock.rss4s.ParseFeedError
-import java.net.URL
 import java.time.OffsetDateTime
 import scala.xml.Node
 import scala.xml.NodeSeq
 
+import Values.*
+
 
 /** Reads Atom documents. */
 private[rss4s] object Atom:
-  def parse(tree: NodeSeq): Either[ParseFeedError, Feed] =
+  def parse(tree: NodeSeq): Feed =
     import cats.syntax.option.*
-    import cats.syntax.traverse.* // toList.sequence
 
     val title = (tree \ "title").text
-    val link = (tree \ "link").headOption.map(_.attribute("href").get.text)
+    val link = (tree \ "link").headOption.flatMap(_.attribute("href")).map(_.text).flatMap(uri)
 
     val description = (tree \ "subtitle").text.some.filter(_.nonEmpty)
 
-    for
-      items <- (tree \ "entry").map(parseAtomItem).toList.sequence
-      feed <- Right(Feed(title, new URL(link.get), description, items))
-    yield feed
+    Feed(title, link, description, (tree \ "entry").map(parseAtomItem).toList)
 
-  private def parseAtomItem(item: Node): Either[ParseFeedError, Item] =
+  private def parseAtomItem(item: Node): Item =
     import cats.syntax.option.*
 
     val title = (item \ "title").text
-    val link = (item \ "link").headOption.map(_.attribute("href").get.text)
+    val link = (item \ "link").headOption.flatMap(_.attribute("href")).map(_.text).flatMap(uri)
     val description = (item \ "summary").text.some.filter(_.nonEmpty)
     val publishedAt = (item \ "published").text.some.filter(_.nonEmpty)
     val parsedPublishedAt = publishedAt.flatMap(parseAtomDateTime)
 
-    Right(Item(title, new URL(link.get), description, parsedPublishedAt))
+    Item(title, link, description, parsedPublishedAt)
 
   private def parseAtomDateTime(s: String): Option[OffsetDateTime] =
     import java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME
