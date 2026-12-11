@@ -1,9 +1,8 @@
 package dev.capslock
 
 import java.net.URL
-import scala.xml.Node
-import scala.xml.NodeSeq
 import java.time.OffsetDateTime
+import scala.xml.NodeSeq
 
 package object rss4s:
   case class Feed(
@@ -12,6 +11,7 @@ package object rss4s:
       description: Option[String] = None,
       items: List[Item] = List.empty,
   )
+
   case class Item(
       title: String,
       link: URL,
@@ -30,18 +30,13 @@ package object rss4s:
     case Unknown
 
   def parseFeed(feedString: String): Either[ParseFeedError, Feed] =
-    import scala.xml.*
-    import cats.syntax.traverse.{*, given} // toList.sequence
-    import cats.syntax.option.{*, given}
-
     val feed = xml.parsing.XhtmlParser(scala.io.Source.fromString(feedString))
 
     detectFeedFormat(feed) match
-      case FeedFormat.Rss20 => domain.RSS20.parse(feed)
-      case FeedFormat.Atom  => domain.Atom.parse(feed)
+      case FeedFormat.Rss20   => domain.RSS20.parse(feed)
+      case FeedFormat.Atom    => domain.Atom.parse(feed)
       case FeedFormat.Unknown =>
         Left(ParseFeedError.InvalidFeed)
-  end parseFeed
 
   private def detectFeedFormat(feed: NodeSeq): FeedFormat =
     if domain.RSS20.seemsLike(feed) then FeedFormat.Rss20

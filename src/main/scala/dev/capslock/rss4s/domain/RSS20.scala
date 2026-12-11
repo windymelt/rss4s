@@ -1,49 +1,40 @@
 package dev.capslock.rss4s
 package domain
 
-import scala.xml.NodeSeq
 import java.net.URL
 import java.time.OffsetDateTime
 import scala.xml.Node
+import scala.xml.NodeSeq
+
 
 object RSS20:
   def seemsLike(tree: NodeSeq): Boolean = (tree \\ "rss").nonEmpty
 
   def parse(tree: NodeSeq): Either[ParseFeedError, Feed] =
-    import cats.syntax.traverse.{*, given} // toList.sequence
-    import cats.syntax.option.{*, given}
+    import cats.syntax.option.*
+    import cats.syntax.traverse.* // toList.sequence
 
     val title = (tree \ "channel" \ "title").text
-    val link  = (tree \ "channel" \ "link").text
+    val link = (tree \ "channel" \ "link").text
 
-    val description =
-      (tree \ "channel" \ "description").text.some.filter(_.nonEmpty)
+    val description = (tree \ "channel" \ "description").text.some.filter(_.nonEmpty)
 
     for
       items <- (tree \ "channel" \ "item").map(parseRss20Item).toList.sequence
-      feed  <- Right(Feed(title, new URL(link), description, items))
+      feed <- Right(Feed(title, new URL(link), description, items))
     yield feed
-  end parse
 
   private def parseRss20Item(item: Node): Either[ParseFeedError, Item] =
-    import cats.syntax.option.{*, given}
+    import cats.syntax.option.*
 
-    val title       = (item \ "title").text
-    val link        = (item \ "link").text
+    val title = (item \ "title").text
+    val link = (item \ "link").text
     val description = (item \ "description").text.some.filter(_.nonEmpty)
     val publishedAt = (item \ "pubDate").text.some.filter(_.nonEmpty)
 
     val parsedPublishedAt = publishedAt.flatMap(parseRss20DateTime)
 
-    Right(
-      Item(
-        title,
-        new URL(link),
-        description,
-        parsedPublishedAt,
-      ),
-    )
-  end parseRss20Item
+    Right(Item(title, new URL(link), description, parsedPublishedAt))
 
   private def parseRss20DateTime(s: String): Option[OffsetDateTime] =
     import java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME
@@ -54,8 +45,5 @@ object RSS20:
     // ISO 1123 is a subset of RFC 822; it's the same format but with a four-digit year.
     // This implementation cannot handle two-digit years now.
 
-    allCatch.opt(
-      OffsetDateTime.parse(s, RFC_1123_DATE_TIME),
-    )
-  end parseRss20DateTime
+    allCatch.opt(OffsetDateTime.parse(s, RFC_1123_DATE_TIME))
 end RSS20

@@ -1,38 +1,35 @@
-val scala3Version = "3.3.5"
+organization := "dev.capslock"
+organizationName := "capslock.dev"
+organizationHomepage := Some(uri("https://www.3qe.us"))
+startYear := Some(2025)
+homepage := Some(uri("https://github.com/windymelt/rss4s"))
+licenses := List(License("BSD-2-Clause", uri("https://spdx.org/licenses/BSD-2-Clause.html")))
+scmInfo := Some(
+  ScmInfo(
+    uri("https://github.com/windymelt/rss4s"),
+    "scm:git:https://github.com/windymelt/rss4s.git",
+  )
+)
+developers := List(
+  Developer(
+    id = "windymelt",
+    name = "windymelt",
+    email = "windymelt@capslock.dev",
+    url = uri("https://www.3qe.us"),
+  )
+)
+versionScheme := Some("early-semver")
+scalaVersion := "3.3.9"
 
 lazy val root = project
   .in(file("."))
   .settings(
-    organization         := "dev.capslock",
-    organizationName     := "capslock.dev",
-    organizationHomepage := Some(url("https://www.3qe.us")),
-    startYear            := Some(2025),
-    licenses += ("BSD 2-Clause", url(
-      "https://opensource.org/licenses/BSD-2-Clause",
-    )),
-    homepage := Some(url("https://github.com/windymelt/rss4s")),
-    scmInfo := Some(
-      ScmInfo(
-        url("https://github.com/windymelt/rss4s"),
-        "https://github.com/windymelt/rss4s.git",
-      ),
+    name := "rss4s",
+    description := "RSS 2.0 and Atom feed parser for Scala 3",
+    scalacOptions ++= Seq("-deprecation", "-Wunused:imports"),
+    libraryDependencies ++= Seq(
+      "org.scala-lang.modules" %% "scala-xml" % "2.5.0",
+      "org.typelevel" %% "cats-core" % "2.13.0",
+      "org.scalatest" %% "scalatest" % "3.2.20" % Test,
     ),
-    developers += Developer(
-      id = "windymelt",
-      name = "windymelt",
-      email = "windymelt@capslock.dev",
-      url = url("https://www.3qe.us"),
-    ),
-    name                                            := "rss4s",
-    version                                         := "0.1.0-SNAPSHOT",
-    scalaVersion                                    := scala3Version,
-    libraryDependencies += "org.scala-lang.modules" %% "scala-xml" % "2.3.0",
-    libraryDependencies += "org.typelevel"          %% "cats-core" % "2.13.0",
-    libraryDependencies += "org.scalactic"          %% "scalactic" % "3.2.19",
-    libraryDependencies += "org.scalatest" %% "scalatest" % "3.2.19" % "test",
   )
-
-// Publishing settings
-
-import xerial.sbt.Sonatype.sonatypeCentralHost
-ThisBuild / sonatypeCredentialHost := sonatypeCentralHost

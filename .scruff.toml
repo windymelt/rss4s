@@ -1,0 +1,10 @@
+version = "0.4.5"
+dialect = "scala3"
+
+[lint]
+extend-select = [
+  "no_var",
+  "no_while",
+  "no_asinstanceof",
+  "organize_imports",
+]
