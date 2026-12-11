@@ -27,6 +27,10 @@ lazy val root = project
     name := "rss4s",
     description := "RSS 2.0 and Atom feed parser for Scala 3",
     scalacOptions ++= Seq("-deprecation", "-Wunused:imports"),
+    // parseFeed must never throw, but XmlDocument calls SAXParserFactory.newDefaultInstance, which Java 9 added, so
+    // on Java 8 it would throw NoSuchMethodError. Targeting Java 11, the oldest LTS release that has the method,
+    // makes Java 8 refuse to load the library at all instead.
+    scalacOptions += "-release:11",
     libraryDependencies ++= Seq(
       "org.scala-lang.modules" %% "scala-xml" % "2.5.0",
       "org.typelevel" %% "cats-core" % "2.13.0",

@@ -24,6 +24,8 @@ case class Item(
 
 /** The reason [[parseFeed]] could not read a document. */
 enum ParseFeedError:
+  /** The input is not well-formed XML, or it refers to an external entity. */
   case InvalidXml
+
+  /** The input is well-formed XML, but it contains no `rss` or `feed` element. */
   case InvalidFeed
-  case Unknown

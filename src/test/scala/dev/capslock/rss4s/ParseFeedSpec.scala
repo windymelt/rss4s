@@ -1,5 +1,7 @@
 package dev.capslock.rss4s
 
+import java.io.ByteArrayOutputStream
+import java.io.PrintStream
 import java.net.URL
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
@@ -12,6 +14,9 @@ class ParseFeedSpec extends AnyFunSpec, Matchers:
     val source = Source.fromResource(name, getClass.getClassLoader)
     try source.mkString
     finally source.close()
+
+  private def rss20(channelBody: String): String =
+    s"""<?xml version="1.0"?><rss version="2.0"><channel>$channelBody</channel></rss>"""
 
   describe("given an RSS 2.0 feed"):
     it("reads the channel and its items"):
@@ -48,10 +53,45 @@ class ParseFeedSpec extends AnyFunSpec, Matchers:
         "Scala 3のsummonって何？",
       )
 
+    it("reads a document that declares a DOCTYPE, without loading the external DTD"):
+      val feed = parseFeed(
+        """<?xml version="1.0"?>
+        <!DOCTYPE rss SYSTEM "http://localhost:1/rss-0.91.dtd" [<!ENTITY name "test feed">]>
+        <rss version="0.91"><channel><title>&name;</title><link>https://example.com/</link></channel></rss>""",
+      )
+      feed.map(_.title) shouldBe Right("test feed")
+
   describe("given an Atom feed"):
     it("reads a feed published by Hatena Blog"):
       val feed = parseFeed(resource("hatena-atom.xml")).toOption.get
       feed.title shouldBe "Lambdaカクテル"
       feed.description shouldBe Some("京都在住Webエンジニアの日記です")
       feed.items should have size 3
+
+  describe("given input that is not well-formed XML"):
+    val billionLaughs =
+      val entities = (1 to 9).map(i => s"""<!ENTITY l$i "${s"&l${i - 1};" * 10}">""").mkString
+      s"""<?xml version="1.0"?><!DOCTYPE rss [<!ENTITY l0 "lol">$entities]><rss><channel><title>&l9;</title></channel></rss>"""
+
+    val inputs = List(
+      "an empty string" -> "",
+      "plain text" -> "hello",
+      "an unclosed element" -> "<rss><channel><title>t</title>",
+      "an undefined entity" -> rss20("<title>&nbsp;</title>"),
+      "a reference to an external entity" ->
+        """<?xml version="1.0"?><!DOCTYPE rss [<!ENTITY x SYSTEM "file:///etc/hostname">]><rss><channel><title>&x;</title></channel></rss>""",
+      "exponential entity expansion" -> billionLaughs,
+    )
+
+    inputs.foreach: (description, input) =>
+      it(s"returns InvalidXml for $description"):
+        parseFeed(input) shouldBe Left(ParseFeedError.InvalidXml)
+
+    it("writes nothing to standard error"):
+      val captured = ByteArrayOutputStream()
+      val original = System.err
+      System.setErr(PrintStream(captured, true))
+      try inputs.foreach((_, input) => parseFeed(input))
+      finally System.setErr(original)
+      captured.toString shouldBe ""
 end ParseFeedSpec
