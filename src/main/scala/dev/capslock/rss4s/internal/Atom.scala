@@ -1,13 +1,16 @@
-package dev.capslock.rss4s
-package domain
+package dev.capslock.rss4s.internal
 
+import dev.capslock.rss4s.Feed
+import dev.capslock.rss4s.Item
+import dev.capslock.rss4s.ParseFeedError
 import java.net.URL
 import java.time.OffsetDateTime
 import scala.xml.Node
 import scala.xml.NodeSeq
 
 
-object Atom:
+/** Reads Atom documents. */
+private[rss4s] object Atom:
   def seemsLike(tree: NodeSeq): Boolean = (tree \\ "feed").nonEmpty
 
   def parse(tree: NodeSeq): Either[ParseFeedError, Feed] =

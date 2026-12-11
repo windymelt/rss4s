@@ -1,13 +1,16 @@
-package dev.capslock.rss4s
-package domain
+package dev.capslock.rss4s.internal
 
+import dev.capslock.rss4s.Feed
+import dev.capslock.rss4s.Item
+import dev.capslock.rss4s.ParseFeedError
 import java.net.URL
 import java.time.OffsetDateTime
 import scala.xml.Node
 import scala.xml.NodeSeq
 
 
-object RSS20:
+/** Reads RSS 2.0 documents. */
+private[rss4s] object Rss20:
   def seemsLike(tree: NodeSeq): Boolean = (tree \\ "rss").nonEmpty
 
   def parse(tree: NodeSeq): Either[ParseFeedError, Feed] =
@@ -46,4 +49,4 @@ object RSS20:
     // This implementation cannot handle two-digit years now.
 
     allCatch.opt(OffsetDateTime.parse(s, RFC_1123_DATE_TIME))
-end RSS20
+end Rss20
