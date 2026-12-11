@@ -34,14 +34,13 @@ private[rss4s] object Values:
   /** Returns `s` without surrounding whitespace, or `None` when it is blank. */
   def identifier(s: String): Option[String] = Some(s.trim).filter(_.nonEmpty)
 
-  /** Returns the date-time of an RFC 1123 string such as `Mon, 02 Sep 2024 22:34:39 +0900`. */
-  def rfc1123DateTime(s: String): Option[OffsetDateTime] =
-    parseDateTime(s, DateTimeFormatter.RFC_1123_DATE_TIME)
-
   /** Returns the date-time of an ISO 8601 string with an offset, such as `2025-02-03T23:20:29+09:00`. */
   def isoOffsetDateTime(s: String): Option[OffsetDateTime] =
-    parseDateTime(s, DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+    Try(OffsetDateTime.parse(s.trim, DateTimeFormatter.ISO_OFFSET_DATE_TIME)).toOption
 
-  private def parseDateTime(s: String, format: DateTimeFormatter): Option[OffsetDateTime] =
-    Try(OffsetDateTime.parse(s.trim, format)).toOption
+  /** Returns the text of the `content:encoded` child of an RSS item, or `None` when there is none or its text is
+   *  empty.
+   */
+  def encodedContent(item: Node): Option[String] =
+    childText(item, Some("http://purl.org/rss/1.0/modules/content/"), "encoded")
 end Values
