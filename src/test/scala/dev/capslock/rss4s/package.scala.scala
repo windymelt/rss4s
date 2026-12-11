@@ -1,12 +1,13 @@
 package dev.capslock.rss4s
 
+import java.net.URL
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
-import java.net.URL
 
-class PackageSpec extends AnyFunSpec with Matchers {
-  describe("rss4s") {
-    it("should parse a RSS 2.0 feed (1)") {
+
+class PackageSpec extends AnyFunSpec, Matchers:
+  describe("rss4s"):
+    it("should parse a RSS 2.0 feed (1)"):
       val feed = parseFeed("""<?xml version="1.0"?>
       <rss version="2.0">
       <channel>
@@ -26,7 +27,7 @@ class PackageSpec extends AnyFunSpec with Matchers {
           "test item",
           new URL("https://example.com/item"),
           Some("This is test item for RSS 2.0"),
-        ),
+        )
       )
       feed shouldBe Right(
         Feed(
@@ -34,11 +35,10 @@ class PackageSpec extends AnyFunSpec with Matchers {
           new URL("https://a.feed.example.com"),
           Some("This is test feed for RSS 2.0"),
           expectedItems,
-        ),
+        )
       )
-    }
 
-    it("should parse a RSS 2.0 feed (2)") {
+    it("should parse a RSS 2.0 feed (2)"):
       val feed = parseFeed("""<?xml version="1.0"?>
           <rss version="2.0">
           <channel>
@@ -58,7 +58,7 @@ class PackageSpec extends AnyFunSpec with Matchers {
           "another test item",
           new URL("https://example.com/item"),
           Some("This is test item for RSS 2.0"),
-        ),
+        )
       )
       feed shouldBe Right(
         Feed(
@@ -66,11 +66,10 @@ class PackageSpec extends AnyFunSpec with Matchers {
           new URL("https://another.feed.example.com"),
           Some("This is another test feed for RSS 2.0"),
           expectedItems,
-        ),
+        )
       )
-    }
 
-    it("should parse a RSS 2.0 feed without description") {
+    it("should parse a RSS 2.0 feed without description"):
       val feed = parseFeed("""<?xml version="1.0"?>
           <rss version="2.0">
           <channel>
@@ -89,19 +88,13 @@ class PackageSpec extends AnyFunSpec with Matchers {
           "another test item",
           new URL("https://example.com/item"),
           Some("This is test item for RSS 2.0"),
-        ),
+        )
       )
       feed shouldBe Right(
-        Feed(
-          "another test feed",
-          new URL("https://another.feed.example.com"),
-          None,
-          expectedItems,
-        ),
+        Feed("another test feed", new URL("https://another.feed.example.com"), None, expectedItems)
       )
-    }
 
-    it("should parse real RSS 2.0") {
+    it("should parse real RSS 2.0"):
       val feed = parseFeed("""<?xml version="1.0"?>
 <rss version="2.0">
   <channel>
@@ -380,9 +373,8 @@ summon[Encoder[Foo]] &lt;span class=&quot;synComment&quot;&gt;// Encoder[Foo]を
 </rss>""")
 
       feed.isRight shouldBe true
-    }
 
-    it("should parse Atom feed") {
+    it("should parse Atom feed"):
       val feed = parseFeed("""<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ja">
   <title>Lambdaカクテル</title>
   
@@ -525,6 +517,4 @@ s1.some.filter(_.nonEmpty)
     """)
 
       feed.isRight shouldBe true
-    }
-  }
-}
+end PackageSpec
