@@ -26,7 +26,8 @@ case class Feed(
  *  @param id
  *    the identifier of the item: `guid` (RSS 2.0), `rdf:about` (RSS 1.0) or `id` (Atom).
  *  @param publishedAt
- *    `pubDate` (RSS 2.0), `dc:date` (RSS 1.0) or `published` (Atom). `None` when missing or not parseable.
+ *    `pubDate` (RSS 2.0), `dc:date` (RSS 1.0) or `published` (Atom). `None` when missing or not parseable. See
+ *    [[ParseOptions.timeZoneNames]] for the time zone names `pubDate` may use.
  *  @param updatedAt
  *    `updated` (Atom). Always `None` for RSS.
  */

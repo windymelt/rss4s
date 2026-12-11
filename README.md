@@ -33,6 +33,18 @@ parseFeed(xml) match
 - `Left(InvalidFeed)` when the root element is not `rss` (RSS 2.0), `rdf:RDF` (RSS 1.0) or `feed` (Atom).
 - `Right(feed)` otherwise, even when optional elements are missing.
 
+### Options
+
+`parseFeed(input, options)` takes `ParseOptions`:
+
+```scala
+import java.time.ZoneOffset
+
+parseFeed(xml, ParseOptions(
+  timeZoneNames = Map("KST" -> ZoneOffset.ofHours(9)), // time zone names for RSS 2.0 pubDate
+))
+```
+
 ### Fields
 
 | Field                | RSS 2.0               | RSS 1.0               | Atom                            |
@@ -51,7 +63,11 @@ parseFeed(xml) match
 - A missing title is an empty string. Other missing values are `None`.
 - Links are `java.net.URI`. A link that is not a valid URI is `None`, and a relative link is returned without being resolved.
 - The alternate `link` of Atom is the first `link` whose `rel` is `alternate` or absent.
-- Dates are `None` when they are not in RFC 1123 format (RSS 2.0) or ISO 8601 format with an offset (RSS 1.0, Atom).
+- Dates are `None` when they cannot be read. RSS 2.0 dates are in RFC 822 format, such as `Tue, 10 Jun 2003 04:00:00 EST`:
+  - The day of the week is optional and is not checked against the date.
+  - A two-digit year from 00 to 49 is in the 2000s, and one from 50 to 99 in the 1900s.
+  - The time zone is a numeric offset such as `+0900`, or one of `UT`, `GMT`, `Z`, `EST`, `EDT`, `CST`, `CDT`, `MST`, `MDT`, `PST`, `PDT` and `JST`, or a name given in `ParseOptions.timeZoneNames`. Names are case-insensitive.
+- RSS 1.0 and Atom dates are in ISO 8601 format with an offset, such as `2025-02-03T23:20:29+09:00`.
 
 ## License
 
