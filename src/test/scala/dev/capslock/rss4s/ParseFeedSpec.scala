@@ -3,6 +3,7 @@ package dev.capslock.rss4s
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
 import java.net.URI
+import java.time.OffsetDateTime
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 import scala.io.Source
@@ -23,7 +24,7 @@ class ParseFeedSpec extends AnyFunSpec, Matchers:
 
   describe("given an RSS 2.0 feed"):
     it("reads the channel and its items"):
-      parseFeed("""<?xml version="1.0"?><rss version="2.0"><channel>
+      parseFeed(rss20("""
         <title>test feed</title>
         <link>https://feed.example.com/</link>
         <description>a feed</description>
@@ -31,38 +32,44 @@ class ParseFeedSpec extends AnyFunSpec, Matchers:
           <title>test item</title>
           <link>https://example.com/item</link>
           <description>an item</description>
+          <pubDate>Mon, 02 Sep 2024 22:34:39 +0900</pubDate>
+          <guid isPermaLink="false">tag:example.com,2024:1</guid>
         </item>
-      </channel></rss>""") shouldBe Right(
+      """)) shouldBe Right(
         Feed(
           "test feed",
           Some(URI("https://feed.example.com/")),
           Some("a feed"),
-          List(Item("test item", Some(URI("https://example.com/item")), Some("an item"))),
+          List(
+            Item(
+              "test item",
+              Some(URI("https://example.com/item")),
+              Some("an item"),
+              Some(OffsetDateTime.parse("2024-09-02T22:34:39+09:00")),
+              Some("tag:example.com,2024:1"),
+            )
+          ),
         ),
       )
 
     it("reads a feed without a description"):
-      parseFeed("""<rss version="2.0"><channel>
-        <title>test feed</title>
-        <link>https://feed.example.com/</link>
-      </channel></rss>""").map(_.description) shouldBe Right(None)
+      parseFeed(rss20("<title>test feed</title><link>https://feed.example.com/</link>")).map(
+        _.description
+      ) shouldBe
+        Right(None)
 
     it("reads a feed published by Hatena Blog"):
       val feed = parseFeed(resource("hatena-rss20.xml")).toOption.get
       feed.title shouldBe "Lambdaカクテル"
+      feed.link shouldBe Some(URI("https://blog.3qe.us/"))
       feed.items.map(_.title) shouldBe List(
         "なぜDBから引くときに1000件ずつchunkingするのか、説明できますか",
         "ヤモリくん",
         "Scala 3のsummonって何？",
       )
-
-    it("reads a document that declares a DOCTYPE, without loading the external DTD"):
-      val feed = parseFeed(
-        """<?xml version="1.0"?>
-        <!DOCTYPE rss SYSTEM "http://localhost:1/rss-0.91.dtd" [<!ENTITY name "test feed">]>
-        <rss version="0.91"><channel><title>&name;</title></channel></rss>""",
-      )
-      feed.map(_.title) shouldBe Right("test feed")
+      feed.items.head.link shouldBe Some(URI("https://blog.3qe.us/entry/2024/09/02/223439"))
+      feed.items.head.id shouldBe Some("hatenablog://entry/6802340630903361364")
+      feed.items.head.publishedAt shouldBe Some(OffsetDateTime.parse("2024-09-02T22:34:39+09:00"))
 
     it("takes the channel link from `link`, not from an `atom:link` placed before it"):
       val feed = parseFeed(
@@ -73,6 +80,14 @@ class ParseFeedSpec extends AnyFunSpec, Matchers:
         </channel></rss>""",
       )
       feed.map(_.link) shouldBe Right(Some(URI("https://example.com/")))
+
+    it("reads a document that declares a DOCTYPE, without loading the external DTD"):
+      val feed = parseFeed(
+        """<?xml version="1.0"?>
+        <!DOCTYPE rss SYSTEM "http://localhost:1/rss-0.91.dtd" [<!ENTITY name "test feed">]>
+        <rss version="0.91"><channel><title>&name;</title></channel></rss>""",
+      )
+      feed.map(_.title) shouldBe Right("test feed")
 
     it("ignores extension elements that share a name, such as `media:title`"):
       val feed = parseFeed(
@@ -105,8 +120,24 @@ class ParseFeedSpec extends AnyFunSpec, Matchers:
     it("reads a feed published by Hatena Blog"):
       val feed = parseFeed(resource("hatena-atom.xml")).toOption.get
       feed.title shouldBe "Lambdaカクテル"
+      feed.link shouldBe Some(URI("https://blog.3qe.us/"))
       feed.description shouldBe Some("京都在住Webエンジニアの日記です")
       feed.items should have size 3
+      val entry = feed.items.head
+      entry.title shouldBe "Scalaで空文字列をNoneにしたいときはfilterすると良い"
+      entry.link shouldBe Some(URI("https://blog.3qe.us/entry/2025/02/03/232029"))
+      entry.id shouldBe Some("hatenablog://entry/6802418398325722824")
+      entry.publishedAt shouldBe Some(OffsetDateTime.parse("2025-02-03T23:20:29+09:00"))
+      entry.updatedAt shouldBe Some(OffsetDateTime.parse("2025-02-03T23:20:29+09:00"))
+
+    it("reads `updated` even when `published` is missing"):
+      val items = parseFeed(
+        atom("<title>t</title><entry><updated>2025-02-03T23:20:29Z</updated></entry>")
+      )
+        .map(_.items)
+      items.map(_.map(i => (i.publishedAt, i.updatedAt))) shouldBe Right(
+        List((None, Some(OffsetDateTime.parse("2025-02-03T23:20:29Z"))))
+      )
 
   describe("given Atom links with various rel attributes"):
     def feedLink(links: String) = parseFeed(atom(s"<title>t</title>$links")).map(_.link)

@@ -31,6 +31,9 @@ private[rss4s] object Values:
     .filter(_.nonEmpty)
     .flatMap(t => Try(new URI(t)).toOption)
 
+  /** Returns `s` without surrounding whitespace, or `None` when it is blank. */
+  def identifier(s: String): Option[String] = Some(s.trim).filter(_.nonEmpty)
+
   /** Returns the date-time of an RFC 1123 string such as `Mon, 02 Sep 2024 22:34:39 +0900`. */
   def rfc1123DateTime(s: String): Option[OffsetDateTime] =
     parseDateTime(s, DateTimeFormatter.RFC_1123_DATE_TIME)

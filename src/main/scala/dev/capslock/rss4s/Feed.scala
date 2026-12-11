@@ -23,12 +23,20 @@ case class Feed(
  *  @param link
  *    the web page of the item. `None` when the item has no link or the link is not a valid URI. A relative URI is
  *    returned as it is written.
+ *  @param id
+ *    the identifier of the item: `guid` (RSS 2.0) or `id` (Atom).
+ *  @param publishedAt
+ *    `pubDate` (RSS 2.0) or `published` (Atom). `None` when missing or not parseable.
+ *  @param updatedAt
+ *    `updated` (Atom). Always `None` for RSS.
  */
 case class Item(
     title: String,
     link: Option[URI] = None,
     description: Option[String] = None,
     publishedAt: Option[OffsetDateTime] = None,
+    id: Option[String] = None,
+    updatedAt: Option[OffsetDateTime] = None,
 )
 
 

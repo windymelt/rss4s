@@ -29,5 +29,6 @@ private[rss4s] object Rss20:
     link = childText(item, ns, "link").flatMap(uri),
     description = childText(item, ns, "description"),
     publishedAt = childText(item, ns, "pubDate").flatMap(rfc1123DateTime),
+    id = childText(item, ns, "guid").flatMap(identifier),
   )
 end Rss20

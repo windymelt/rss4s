@@ -26,6 +26,8 @@ private[rss4s] object Atom:
     link = alternateLink(entry, ns),
     description = childText(entry, ns, "summary"),
     publishedAt = childText(entry, ns, "published").flatMap(isoOffsetDateTime),
+    id = childText(entry, ns, "id").flatMap(identifier),
+    updatedAt = childText(entry, ns, "updated").flatMap(isoOffsetDateTime),
   )
 
   // RFC 4287 4.2.7.2: a link without `rel` is an alternate link.
