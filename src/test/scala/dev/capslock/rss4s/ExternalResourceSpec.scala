@@ -6,6 +6,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.net.InetSocketAddress
 import java.net.URI
+import java.nio.charset.StandardCharsets
 import java.util.concurrent.atomic.AtomicInteger
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
@@ -33,11 +34,16 @@ class ExternalResourceSpec extends AnyFunSpec, Matchers, BeforeAndAfterAll:
 
   private def url = s"http://127.0.0.1:${server.getAddress.getPort}/resource"
 
-  // Returns the result of parseFeed and the number of requests the server received meanwhile.
-  private def parseCountingRequests(input: String): (Either[ParseFeedError, Feed], Int) =
+  // Returns the result of `parse` and the number of requests the server received meanwhile.
+  private def countingRequests(
+      parse: => Either[ParseFeedError, Feed]
+  ): (Either[ParseFeedError, Feed], Int) =
     val before = requests.get
-    val result = parseFeed(input)
+    val result = parse
     (result, requests.get - before)
+
+  private def parseCountingRequests(input: String): (Either[ParseFeedError, Feed], Int) =
+    countingRequests(parseFeed(input))
 
   private val channel = "<channel><title>t</title></channel>"
 
@@ -97,6 +103,13 @@ class ExternalResourceSpec extends AnyFunSpec, Matchers, BeforeAndAfterAll:
       val (result, sent) = parseCountingRequests(
         s"""<?xml-stylesheet type="text/xsl" href="$url"?><rss>$channel</rss>"""
       )
+      result.map(_.title) shouldBe Right("t")
+      sent shouldBe 0
+
+  describe("given a document as bytes"):
+    it("reads a DOCTYPE with a system identifier without fetching it"):
+      val input = s"""<!DOCTYPE rss SYSTEM "$url"><rss>$channel</rss>"""
+      val (result, sent) = countingRequests(parseFeed(input.getBytes(StandardCharsets.UTF_8)))
       result.map(_.title) shouldBe Right("t")
       sent shouldBe 0
 end ExternalResourceSpec
